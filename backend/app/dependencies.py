@@ -1,7 +1,8 @@
 import httpx
 from fastapi import Depends, HTTPException, status
 from fastapi.security import HTTPBearer, HTTPAuthorizationCredentials
-from jose import jwt, JWKError, ExpiredSignatureError
+from jose import jwt, ExpiredSignatureError
+from jose.exceptions import JOSEError
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.config import settings
@@ -35,7 +36,7 @@ async def get_token_payload(
     token = credentials.credentials
     try:
         unverified = jwt.get_unverified_header(token)
-    except JWKError:
+    except JOSEError:
         raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Invalid token header")
 
     jwks = await _get_jwks()
@@ -59,7 +60,7 @@ async def get_token_payload(
         )
     except ExpiredSignatureError:
         raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail="Token expired")
-    except JWKError as e:
+    except JOSEError as e:
         raise HTTPException(status_code=status.HTTP_401_UNAUTHORIZED, detail=f"Token validation failed: {e}")
 
     return payload
