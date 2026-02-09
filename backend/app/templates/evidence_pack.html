@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <style>
+        @page {
+            size: A4 portrait;
+            margin: 20mm;
+        }
+        body {
+            font-family: Arial, Helvetica, sans-serif;
+            font-size: 11pt;
+            color: #333;
+            line-height: 1.4;
+        }
+        .header {
+            text-align: center;
+            margin-bottom: 20px;
+            padding-bottom: 10px;
+            border-bottom: 2px solid #2563eb;
+        }
+        .header h1 {
+            color: #2563eb;
+            margin: 0;
+            font-size: 20pt;
+        }
+        .header p {
+            color: #666;
+            margin: 5px 0 0;
+        }
+        table.info {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 20px;
+        }
+        table.info td {
+            padding: 6px 10px;
+            border: 1px solid #ddd;
+            font-size: 10pt;
+        }
+        table.info td.label {
+            background: #f3f4f6;
+            font-weight: bold;
+            width: 30%;
+        }
+        h2 {
+            color: #1e40af;
+            font-size: 14pt;
+            border-bottom: 1px solid #e5e7eb;
+            padding-bottom: 5px;
+            margin-top: 25px;
+        }
+        .photos {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            margin: 10px 0;
+        }
+        .photos img {
+            width: 240px;
+            height: 180px;
+            object-fit: cover;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+        }
+        .signature-section {
+            margin-top: 25px;
+            padding: 15px;
+            border: 1px solid #ddd;
+            border-radius: 4px;
+        }
+        .signature-section img {
+            max-width: 300px;
+            max-height: 150px;
+        }
+        .absent-notice {
+            background: #fef3c7;
+            border: 1px solid #f59e0b;
+            padding: 10px 15px;
+            border-radius: 4px;
+            margin-top: 10px;
+        }
+        .footer {
+            margin-top: 30px;
+            padding-top: 10px;
+            border-top: 1px solid #e5e7eb;
+            font-size: 9pt;
+            color: #999;
+            text-align: center;
+        }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h1>Evidence Pack</h1>
+        <p>CleanOps Cleaning Services</p>
+    </div>
+
+    <table class="info">
+        <tr>
+            <td class="label">Visit ID</td>
+            <td>{{ visit.id }}</td>
+        </tr>
+        <tr>
+            <td class="label">Job</td>
+            <td>{{ visit.job.title if visit.job else 'N/A' }}</td>
+        </tr>
+        <tr>
+            <td class="label">Scheduled Date</td>
+            <td>{{ visit.scheduled_date }}</td>
+        </tr>
+        <tr>
+            <td class="label">Started At</td>
+            <td>{{ visit.started_at or 'N/A' }}</td>
+        </tr>
+        <tr>
+            <td class="label">Completed At</td>
+            <td>{{ visit.completed_at or 'N/A' }}</td>
+        </tr>
+        {% if visit.notes %}
+        <tr>
+            <td class="label">Notes</td>
+            <td>{{ visit.notes }}</td>
+        </tr>
+        {% endif %}
+    </table>
+
+    <h2>Before Photos</h2>
+    <div class="photos">
+        {% for img in before_images %}
+            {% if img %}
+            <img src="{{ img }}" alt="Before photo {{ loop.index }}">
+            {% endif %}
+        {% endfor %}
+        {% if not before_images %}
+        <p>No before photos available.</p>
+        {% endif %}
+    </div>
+
+    <h2>After Photos</h2>
+    <div class="photos">
+        {% for img in after_images %}
+            {% if img %}
+            <img src="{{ img }}" alt="After photo {{ loop.index }}">
+            {% endif %}
+        {% endfor %}
+        {% if not after_images %}
+        <p>No after photos available.</p>
+        {% endif %}
+    </div>
+
+    <h2>Client Confirmation</h2>
+    <div class="signature-section">
+        {% if visit.client_absent %}
+            <div class="absent-notice">
+                <strong>Client was absent</strong>
+                {% if visit.client_absent_reason %}
+                <p>{{ visit.client_absent_reason }}</p>
+                {% endif %}
+            </div>
+        {% elif signature_b64 %}
+            <p><strong>Client Signature:</strong></p>
+            <img src="{{ signature_b64 }}" alt="Client signature">
+        {% else %}
+            <p>No signature on file.</p>
+        {% endif %}
+    </div>
+
+    <div class="footer">
+        Generated on {{ generated_at }} | CleanOps Evidence CRM
+    </div>
+</body>
+</html>
