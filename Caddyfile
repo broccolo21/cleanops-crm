@@ -1,0 +1,35 @@
+{
+	email {$ACME_EMAIL}
+}
+
+crm.{$DOMAIN} {
+	encode gzip zstd
+
+	header {
+		X-Content-Type-Options "nosniff"
+		X-Frame-Options "DENY"
+		Referrer-Policy "strict-origin-when-cross-origin"
+		-Server
+	}
+
+	reverse_proxy frontend:80
+}
+
+api.{$DOMAIN} {
+	encode gzip zstd
+
+	header {
+		X-Content-Type-Options "nosniff"
+		-Server
+	}
+
+	reverse_proxy backend:8000 {
+		header_up X-Real-IP {remote_host}
+	}
+}
+
+auth.{$DOMAIN} {
+	reverse_proxy keycloak:8080 {
+		header_up X-Real-IP {remote_host}
+	}
+}

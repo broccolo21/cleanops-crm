@@ -6,6 +6,7 @@ class Settings(BaseSettings):
     SECRET_KEY: str = "dev-secret-key"
 
     KEYCLOAK_URL: str = "http://keycloak:8080"
+    KEYCLOAK_ISSUER_URL: str = ""
     KEYCLOAK_REALM: str = "cleanops"
     KEYCLOAK_FRONTEND_CLIENT_ID: str = "cec-frontend"
     KEYCLOAK_BACKEND_CLIENT_ID: str = "cec-backend"
@@ -24,13 +25,16 @@ class Settings(BaseSettings):
     SMTP_FROM: str = "noreply@cleanops.local"
     SMTP_USE_TLS: bool = True
 
+    CORS_ORIGINS: str = "http://localhost:3000"
+
     @property
     def keycloak_issuer(self) -> str:
-        return f"{self.KEYCLOAK_URL}/realms/{self.KEYCLOAK_REALM}"
+        base = self.KEYCLOAK_ISSUER_URL or self.KEYCLOAK_URL
+        return f"{base}/realms/{self.KEYCLOAK_REALM}"
 
     @property
     def keycloak_jwks_url(self) -> str:
-        return f"{self.keycloak_issuer}/protocol/openid-connect/certs"
+        return f"{self.KEYCLOAK_URL}/realms/{self.KEYCLOAK_REALM}/protocol/openid-connect/certs"
 
     class Config:
         env_file = ".env"
